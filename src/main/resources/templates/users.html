@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clients Management | Daniel's Cars</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --primary-color: #1a237e; --secondary-color: #ff3d00; --accent-color: #00bcd4; --light-color: #f5f5f5; --dark-color: #212121; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; margin: 0; padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; background: white; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); padding: 30px; margin-top: 20px; }
+        .header { background: linear-gradient(90deg, var(--primary-color), var(--accent-color)); color: white; padding: 25px; border-radius: 15px; margin-bottom: 30px; }
+        .logo { display: flex; align-items: center; gap: 15px; }
+        .logo-icon { font-size: 40px; }
+        .btn { padding: 12px 24px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-primary { background: var(--secondary-color); color: white; }
+        .btn-primary:hover { background: #e53935; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255,61,0,0.3); }
+        .btn-success { background: #4caf50; color: white; }
+        .btn-danger { background: #f44336; color: white; }
+        .btn-info { background: #00bcd4; color: white; }
+        .stats-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 15px; margin-bottom: 20px; }
+        .table-container { overflow-x: auto; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .table { width: 100%; border-collapse: collapse; min-width: 1000px; }
+        .table th { background: linear-gradient(90deg, var(--primary-color), #3949ab); color: white; padding: 18px; text-align: left; font-weight: 600; }
+        .table td { padding: 16px; border-bottom: 1px solid #eee; vertical-align: middle; }
+        .table tr:hover { background-color: rgba(0,188,212,0.05); }
+        .badge { padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; text-transform: uppercase; }
+        .badge-premium { background: #fff3e0; color: #ff9800; }
+        .badge-regular { background: #e8f5e9; color: #4caf50; }
+        .empty-state { text-align: center; padding: 60px 20px; }
+        .empty-state i { font-size: 60px; color: #ddd; margin-bottom: 20px; }
+        .action-buttons { display: flex; gap: 8px; }
+        .client-avatar { width: 40px; height: 40px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="container fade-in">
+    <!-- Шапка -->
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-car"></i>
+            </div>
+            <div class="logo-text">
+                <h1>Daniel's Cars</h1>
+                <p>Premium Automotive Clients Management</p>
+            </div>
+        </div>
+        <div>
+            <a href="/actuator" class="btn btn-info">
+                <i class="fas fa-chart-line"></i> System Status
+            </a>
+        </div>
+    </div>
+
+    <!-- Статистика -->
+    <div class="row">
+        <div class="col-md-3">
+            <div class="stats-card">
+                <h3><i class="fas fa-users"></i> Total Clients</h3>
+                <h2 th:text="${users.size()}">0</h2>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card" style="background: linear-gradient(135deg, #4caf50, #2e7d32);">
+                <h3><i class="fas fa-car"></i> Active</h3>
+                <h2 th:text="${users.size()}">0</h2>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card" style="background: linear-gradient(135deg, #ff9800, #f57c00);">
+                <h3><i class="fas fa-star"></i> Premium</h3>
+                <h2>0</h2>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card" style="background: linear-gradient(135deg, #9c27b0, #7b1fa2);">
+                <h3><i class="fas fa-calendar"></i> New This Month</h3>
+                <h2>0</h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- Панель управления -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 style="color: var(--primary-color);">
+            <i class="fas fa-address-book"></i> Clients Directory
+        </h3>
+        <a href="/new" class="btn btn-primary">
+            <i class="fas fa-user-plus"></i> Add New Client
+        </a>
+    </div>
+
+    <!-- Таблица клиентов -->
+    <div class="table-container">
+        <div th:if="${users.empty}" class="empty-state">
+            <i class="fas fa-users-slash"></i>
+            <h3 style="color: #666; margin-top: 20px;">No Clients Found</h3>
+            <p class="text-muted">Start building your client database by adding the first client.</p>
+            <a href="/new" class="btn btn-primary mt-3">
+                <i class="fas fa-user-plus"></i> Add First Client
+            </a>
+        </div>
+
+        <div th:unless="${users.empty}">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th><i class="fas fa-id-card"></i> ID</th>
+                    <th><i class="fas fa-user"></i> Client</th>
+                    <th><i class="fas fa-envelope"></i> Email</th>
+                    <th><i class="fas fa-tag"></i> Status</th>
+                    <th><i class="fas fa-calendar"></i> Added</th>
+                    <th><i class="fas fa-cogs"></i> Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="user : ${users}">
+                    <td>
+                                <span class="badge" style="background: #e0e0e0; color: #666;">
+                                    #<span th:text="${user.id}"></span>
+                                </span>
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="client-avatar">
+                                <span th:text="${user.name.substring(0, 1).toUpperCase()}">J</span>
+                            </div>
+                            <div>
+                                <strong th:text="${user.name}">John Doe</strong>
+                                <div class="text-muted small">Client</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <i class="fas fa-envelope text-muted me-2"></i>
+                        <span th:text="${user.email}">john@example.com</span>
+                    </td>
+                    <td>
+                                <span class="badge badge-regular">
+                                    <i class="fas fa-check-circle"></i> Active
+                                </span>
+                    </td>
+                    <td>
+                                <span class="text-muted">
+                                    <i class="fas fa-clock"></i> Today
+                                </span>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <form method="get" th:action="@{/edit}" style="display: inline;">
+                                <input type="hidden" name="id" th:value="${user.id}">
+                                <button type="submit" class="btn btn-sm btn-warning">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                            </form>
+                            <form method="post" th:action="@{/delete}" style="display: inline;">
+                                <input type="hidden" name="id" th:value="${user.id}">
+                                <button type="submit" class="btn btn-sm btn-danger"
+                                        onclick="return confirm('Are you sure you want to delete this client?')">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </form>
+                            <button class="btn btn-sm btn-info">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <!-- Пагинация/статистика -->
+            <div class="d-flex justify-content-between align-items-center mt-3 p-3" style="background: #f8f9fa; border-radius: 0 0 10px 10px;">
+                <div class="text-muted">
+                    Showing <strong th:text="${users.size()}">0</strong> clients
+                </div>
+                <div>
+                    <button class="btn btn-sm btn-outline me-2" disabled>
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <span class="mx-2">Page 1 of 1</span>
+                    <button class="btn btn-sm btn-outline" disabled>
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Футер -->
+    <div class="row mt-5">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5><i class="fas fa-question-circle text-primary"></i> Need Help?</h5>
+                    <p class="small text-muted">Contact our support team for assistance with client management.</p>
+                    <a href="mailto:support@danielscars.com" class="btn btn-sm btn-outline">
+                        <i class="fas fa-envelope"></i> Contact Support
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5><i class="fas fa-chart-line text-success"></i> Export Data</h5>
+                    <p class="small text-muted">Export client list for reporting and analysis.</p>
+                    <button class="btn btn-sm btn-outline">
+                        <i class="fas fa-download"></i> Export to CSV
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-5 text-muted">
+        <p>© 2024 Daniel's Cars CRM System v2.0</p>
+        <p class="small">
+            <i class="fas fa-shield-alt"></i> Secure •
+            <i class="fas fa-bolt"></i> Fast •
+            <i class="fas fa-heart"></i> Reliable
+        </p>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Анимация при загрузке
+    document.addEventListener('DOMContentLoaded', function() {
+        const rows = document.querySelectorAll('.table tbody tr');
+        rows.forEach((row, index) => {
+            row.style.animationDelay = (index * 0.1) + 's';
+            row.classList.add('fade-in');
+        });
+    });
+</script>
+</body>
+</html>
